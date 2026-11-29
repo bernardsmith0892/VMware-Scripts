@@ -18,7 +18,7 @@ Used to list CDP information for the physical NICs of multiple ESXi hosts.
 
 Compares the IP bindings for all segments ports in an NSX segment. Used to identify stale realized IP address bindings.
 
-### [Clear-NsxSegmentPortStaleIpBindings.ps1](scripts/nsx/Remove-NsxSegmentPortStaleIpBindings.ps1)
+### [Remove-NsxSegmentPortStaleIpBindings.ps1](scripts/nsx/Remove-NsxSegmentPortStaleIpBindings.ps1)
 
 Clears stale realized IP address bindings for all segment ports in an NSX segment.
 
@@ -38,7 +38,7 @@ vSphere Supervisor login script intended for use in an [`exec` block for a `kube
 
 ## Aria Suite
 
-### [Change-OpsForLogsAlertRecipients.ps1](scripts/legacy-aria-suite/Set-OpsForLogsAlertRecipients.ps1)
+### [Set-OpsForLogsAlertRecipients.ps1](scripts/legacy-aria-suite/Set-OpsForLogsAlertRecipients.ps1)
 
 Changes the email recipients for a list of VCF Operations for Logs alerts.
 
@@ -56,7 +56,7 @@ Logs into Aria Automation and returns the bearer token used for future REST API 
 
 Retrieves the secure boot settings for a list of Dell hosts through the iDRAC Redfish API.
 
-### [Change-iDracRootPasswords.ps1](scripts/misc/Set-iDracRootPasswords.ps1)
+### [Set-iDracRootPasswords.ps1](scripts/misc/Set-iDracRootPasswords.ps1)
 
 Perform a mass root password change for a list of Dell hosts through the iDRAC Redfish API.
 
