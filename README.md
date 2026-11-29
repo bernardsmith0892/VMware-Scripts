@@ -30,6 +30,12 @@ Retrieves the enhanced datapath flow table statistics for all ESXi hosts managed
 
 Retrieves DFW rules and security groups for a domain in NSX and outputs them as Terraform import blocks.
 
+## vSphere Supervisor and VKS
+
+### [Get-vSphereSupervisorExecCredential.ps1](scripts/vks/Get-vSphereSupervisorExecCredential.ps1)
+
+vSphere Supervisor login script intended for use in an [`exec` block for a `kubeconfig` user definition](https://kubernetes.io/docs/reference/access-authn-authz/authentication/#configuration) to support automatic authentication to a supervisor. Logs into a vSphere Supervisor with credentials stored in 1Password and using raw REST API calls to the `/wcp/login` endpoint. Returns the resulting token as an `ExecCredential` object.
+
 ## Aria Suite
 
 ### [Change-OpsForLogsAlertRecipients.ps1](scripts/legacy-aria-suite/Change-OpsForLogsAlertRecipients.ps1)
