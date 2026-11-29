@@ -4,9 +4,9 @@ A miscellaneous list of useful scripts I've developed for tasks in VMware Cloud 
 
 ## vSphere
 
-### [Apply-SettingToESXiHosts_Template.ps1](scripts/vsphere/Apply-SettingToESXiHosts_Template.ps1)
+### [Invoke-VMHostRollingMaintenanceScript.ps1](scripts/vsphere/Invoke-VMHostRollingMaintenanceScript.ps1)
 
-A template script -- useful if you need to run a set of commands on multiple ESXi hosts which requires a reboot after execution. Places a host into maintenance mode, runs the command, reboots the host, takes the host out of maintenance mode, and then moves on to the next host. Insert your code into the commented area, add a reason in the host shutdown command, and execute the cmdlet.
+Safely run a script for multiple ESX hosts by sequentially placing them into maintenance mode, running the script, and taking them out of maintenance mode. Optionally can reboot the host after running the script.
 
 ### [Get-CDPInfo.ps1](scripts/vsphere/Get-CDPInfo.ps1)
 
