@@ -28,7 +28,7 @@ Specifies the FQDN of the NSX server. Should be the NSX cluster's VIP.
 (Optional) Select if you do not want the script to ask for confirmation before clearing stale IP address bindings. (Default = False)
 
 .EXAMPLE
-./Clear-NsxSegmentPortStaleIpBindings.ps1 -SegmentId 3647b8cb-3136-4d84-bd8d-56813a9c760d -NsxFqdn nsx.sddc.lab
+./Remove-NsxSegmentPortStaleIpBindings.ps1 -SegmentId 3647b8cb-3136-4d84-bd8d-56813a9c760d -NsxFqdn nsx.sddc.lab
 #>
 
 [CmdletBinding()]

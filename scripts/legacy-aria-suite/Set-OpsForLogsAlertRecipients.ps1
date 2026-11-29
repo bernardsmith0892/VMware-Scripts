@@ -18,7 +18,7 @@ Specifies the admin credentials used to log into VCF Operations for Logs. By def
 Specifies the authentication provider to use for logging in. Allowed values are likely Local, ActiveDirectory, or vIDM. (Default = "vIDM")
 
 .EXAMPLE
-./Change-OpsForLogsAlertRecipients.ps1 -AlertIds 3647b8cb-3136-4d84-bd8d-56813a9c760d,e8338b64-4a77-4379-b1a8-1cdf10074e19 -EmailRecipients admin@sddc.lab,admin-2@sddc.lab -OpsForLogsFqdn ops-logs.sddc.lab
+./Set-OpsForLogsAlertRecipients.ps1 -AlertIds 3647b8cb-3136-4d84-bd8d-56813a9c760d,e8338b64-4a77-4379-b1a8-1cdf10074e19 -EmailRecipients admin@sddc.lab,admin-2@sddc.lab -OpsForLogsFqdn ops-logs.sddc.lab
 
 #>
 param (
