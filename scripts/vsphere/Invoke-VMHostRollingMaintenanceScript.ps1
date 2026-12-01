@@ -2,7 +2,7 @@
 .SYNOPSIS
 Safely run a script for multiple ESX hosts by sequentially placing them into and out of maintenance mode.
 
-.PARAMETER VmHosts
+.PARAMETER VMHosts
 ESX hosts to place into maintenance mode and run the commands on.
 
 .PARAMETER ScriptBlock
@@ -24,16 +24,14 @@ Reason provided for host reboots.
 Specifies the initial delay in seconds before checking on an ESX host's status after rebooting. Defaults to 300 seconds.
 
 .EXAMPLE
-# Sets the swap datastore for each ESX host
-
+# Set the swap datastore for each ESX host
 Connect-VIServer -Server vcenter.sddc.lab
 $vmHosts = Get-VMHost
 $swapDatastore = Get-Datastore -name "Swap-Datastore"
 ./Invoke-VMHostRollingMaintenanceScript.ps1 -VmHosts $vmHosts -EnterMaintenanceModeParameters @{VsanDataMigrationMode="EnsureAccessibility"} -ScriptBlock { Set-VMHost -VMHost $vmHost -VMSwapfileDatastore $swapDatastore } 
 
 .EXAMPLE
-# Enables SR-IOV on each ESX host and reboots
-
+# Enable SR-IOV on each ESX host and reboots
 Connect-VIServer -Server vcenter.sddc.lab
 Get-VMHost | ./Invoke-VMHostRollingMaintenanceScript.ps1 -Reboot -RebootReason "Enabling SR-IOV" -ScriptBlock { 
     $esxcli = Get-EsxCli -V2 -VMHost $vmHost
@@ -41,9 +39,10 @@ Get-VMHost | ./Invoke-VMHostRollingMaintenanceScript.ps1 -Reboot -RebootReason "
 }
 #>
 
+[CmdletBinding(SupportsShouldProcess, ConfirmImpact="High")]
 param (
     [Parameter(ValueFromPipeline)]
-    [PSObject[]] $VmHosts,
+    [VMware.VimAutomation.ViCore.Types.V1.Inventory.VMHost[]] $VMHosts,
     [Parameter(Mandatory)]
     [scriptblock] $ScriptBlock,
     [hashtable] $EnterMaintenanceModeParameters = @{},
@@ -59,7 +58,7 @@ begin {
     $allVmHosts = [System.Collections.Generic.List[VMware.VimAutomation.ViCore.Types.V1.Inventory.VMHost]]::new()
 }
 process {
-    foreach ($vmHost in $VmHosts) {
+    foreach ($vmHost in $VMHosts) {
         $allVmHosts.Add($vmHost)
     }
 }
@@ -74,28 +73,28 @@ end {
         Write-Progress -Activity "Performing rolling maintenance on ESX hosts" -Status "$i of $($allVmHosts.Count)" -PercentComplete $percentCompleted -SecondsRemaining $estimatedSecondsRemaining
 
         # Put the host in maintenance mode
-        Write-Verbose "Putting $($vmHost.Name) into Maintenance Mode..."
         Set-VMHost -State Maintenance -VMHost $vmHost @EnterMaintenanceModeParameters
 
         # Run the script block while the host is in maintenance mode. Uses $vmHost as the variable for the given ESX host within the script block.
-        & $ScriptBlock
+        if ($PSCmdlet.ShouldProcess($vmHost.Name, "Invoke script block")) {
+            & $ScriptBlock
 
-        if ($Reboot) {
-            # Restart the host
-            Write-Verbose "Restarting $($vmHost.Name)..."
-            Restart-VMHost -VMHost $vmHost -Reason $RebootReason -Confirm:$false
+            if ($Reboot) {
+                # Restart the host
+                Write-Verbose "Restarting $($vmHost.Name)..."
+                Restart-VMHost -VMHost $vmHost -Reason $RebootReason -Confirm:$false
 
-            # Wait for host to come back online
-            Write-Verbose "Waiting for $($vmHost.Name) to come back online..."
-            Start-Sleep -Seconds $StartupCheckInitialDelay 
-            do {
-                Start-Sleep -Seconds 10
-                $vmHostStatus = Get-VMHost -Name $vmHost.Name
-            } while ($vmHostStatus.ConnectionState -notlike "Maintenance")
+                # Wait for host to come back online
+                Write-Verbose "Waiting for $($vmHost.Name) to come back online..."
+                Start-Sleep -Seconds $StartupCheckInitialDelay 
+                do {
+                    Start-Sleep -Seconds 10
+                    $vmHostStatus = Get-VMHost -Name $vmHost.Name
+                } while ($vmHostStatus.ConnectionState -notlike "Maintenance")
+            }
         }
 
         # Take the host out of maintenance mode
-        Write-Verbose "Taking $($vmHost.Name) out of Maintenance Mode..."
         Set-VMHost -State Connected -VMHost $vmHost @ExitMaintenanceModeParameters
 
         $estimatedSecondsPerHost = $stopwatch.Elapsed.TotalSeconds / $i

@@ -1,10 +1,31 @@
-# Lists physical NIC CDP information for all hosts
-# Requires you to already be connected to one or more vCenter servers
-$hosts = Get-VMHost
-$views = Get-View $hosts.ExtensionData.ConfigManager.NetworkSystem
-$views | Select-Object @{"Name"="Hostname";"Expr"={$_.DnsConfig.HostName}}, `
-    @{"Name"="Switch-vmnic0";"Expr"={$_.QueryNetworkHint("vmnic0").ConnectedSwitchPort.DevId}},@{"Name"="Switchport-vmnic0";"Expr"={$_.QueryNetworkHint("vmnic0").ConnectedSwitchPort.PortId}}, `
-    @{"Name"="Switch-vmnic1";"Expr"={$_.QueryNetworkHint("vmnic1").ConnectedSwitchPort.DevId}},@{"Name"="Switchport-vmnic1";"Expr"={$_.QueryNetworkHint("vmnic1").ConnectedSwitchPort.PortId}}, `
-    @{"Name"="Switch-vmnic2";"Expr"={$_.QueryNetworkHint("vmnic2").ConnectedSwitchPort.DevId}},@{"Name"="Switchport-vmnic2";"Expr"={$_.QueryNetworkHint("vmnic2").ConnectedSwitchPort.PortId}}, `
-    @{"Name"="Switch-vmnic3";"Expr"={$_.QueryNetworkHint("vmnic3").ConnectedSwitchPort.DevId}},@{"Name"="Switchport-vmnic3";"Expr"={$_.QueryNetworkHint("vmnic3").ConnectedSwitchPort.PortId}} `
-    | Out-GridView -Title "ESXi Host Physical NIC CDP Information"
+<#
+.SYNOPSIS
+Lists physical NIC CDP information for ESX host uplinks.
+
+.PARAMETER VMHosts
+ESX hosts to view CDP information for.
+
+.PARAMETER PhysicalNicNames
+Names of physical uplink NICs to check.
+#>
+[CmdletBinding()]
+param (
+    [Parameter(ValueFromPipeline)]
+    [VMware.VimAutomation.ViCore.Types.V1.Inventory.VMHost[]] $VMHosts,
+    [string[]] $PhysicalNicNames
+)
+
+process {
+    $networkViews = Get-View $VMHosts.ExtensionData.ConfigManager.NetworkSystem
+    foreach ($view in $networkViews) {
+        $cdpInfo = [PSCustomObject]@{
+            Hostname = $view.DnsConfig.HostName
+        }
+        foreach ($vmnic in $PhysicalNicNames) {
+            Add-Member -InputObject $cdpInfo -MemberType NoteProperty -Name "Connected Device - $vmnic" -Value $view.QueryNetworkHint($vmnic).ConnectedSwitchPort.DevId
+            Add-Member -InputObject $cdpInfo -MemberType NoteProperty -Name "Connected Switchport - $vmnic" -Value $view.QueryNetworkHint($vmnic).ConnectedSwitchPort.PortId
+        }
+
+        $cdpInfo
+    }
+}
